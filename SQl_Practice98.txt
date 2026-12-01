@@ -1,0 +1,41 @@
+Q16. Show the total salary earned by employees hired in the same year.
+
+SELECT name, hire_year, salary,
+       SUM(salary) OVER(
+           PARTITION BY hire_year
+       ) AS yearly_total_salary
+FROM employees;
+
+Q17. Divide all employees into three groups based on their salary, starting with the highest salary.
+
+SELECT name, salary,
+       NTILE(3) OVER(ORDER BY salary DESC) AS salary_group
+FROM employees;
+
+Q18. Show each employee's salary and the average salary of their department.
+
+SELECT name, dept, salary,
+       ROUND(AVG(salary) OVER(
+           PARTITION BY dept
+       ), 2) AS department_average
+FROM employees;
+
+Q19. Show the salary difference between each employee and the employee hired immediately after them.
+
+SELECT name, hire_year, salary,
+       LEAD(salary) OVER(
+           ORDER BY hire_year, name
+       ) - salary AS salary_difference
+FROM employees;
+
+Q20. Find the top two highest-paid employees in each department, including employees with the same salary.
+
+SELECT name, dept, salary
+FROM (
+    SELECT name, dept, salary,
+           RANK() OVER(
+               PARTITION BY dept ORDER BY salary DESC
+           ) AS rnk
+    FROM employees
+) AS e
+WHERE rnk <= 2;
