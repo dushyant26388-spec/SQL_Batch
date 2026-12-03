@@ -1,0 +1,38 @@
+Q21. Show each employee and tell how many employees in their department have joined before them.
+
+SELECT name, dept, hire_year,
+       ROW_NUMBER() OVER(
+           PARTITION BY dept ORDER BY hire_year, name
+       ) - 1 AS employees_joined_before
+FROM employees;
+
+Q22. Find employees whose salary is the lowest in the entire company.
+
+SELECT name, salary
+FROM employees
+WHERE salary = (SELECT MIN(salary) FROM employees);
+
+Q23. Show each employee's salary and the difference between their salary and the company's average salary.
+
+SELECT name, salary,
+       salary - AVG(salary) OVER() AS difference_from_company_avg
+FROM employees;
+
+Q24. Display the employee who joined last in each department.
+
+SELECT name, dept, hire_year
+FROM (
+    SELECT name, dept, hire_year,
+           ROW_NUMBER() OVER(
+               PARTITION BY dept ORDER BY hire_year DESC, name
+           ) AS rn
+    FROM employees
+) AS e
+WHERE rn = 1;
+
+Q25. Show each employee and the total number of employees earning the same salary across the company.
+
+SELECT name, salary,
+       COUNT(*) OVER(PARTITION BY salary) AS same_salary_count
+FROM employees;
+
