@@ -1,0 +1,46 @@
+Q26. Display employees whose salary is greater than the salary of the employee hired immediately before them in their department.
+
+SELECT name, dept, salary
+FROM (
+    SELECT name, dept, salary,
+           LAG(salary) OVER(
+               PARTITION BY dept ORDER BY hire_year, name
+           ) AS previous_salary
+    FROM employees
+) AS e
+WHERE salary > previous_salary;
+
+Q27. Show the running total of salaries separately for each department, ordered alphabetically by employee name.
+
+SELECT name, dept, salary,
+       SUM(salary) OVER(
+           PARTITION BY dept
+           ORDER BY name
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_dept_salary
+FROM employees;
+
+Q28. Find the third employee to join each department.
+
+SELECT name, dept, hire_year
+FROM (
+    SELECT name, dept, hire_year,
+           ROW_NUMBER() OVER(
+               PARTITION BY dept ORDER BY hire_year, name
+           ) AS rn
+    FROM employees
+) AS e
+WHERE rn = 3;
+
+Q29. Show each employee's salary and the next higher distinct salary in the company.
+
+SELECT name, salary,
+       MIN(CASE WHEN salary > e.salary THEN salary END)
+           OVER() AS next_higher_salary
+FROM employees AS e;
+
+Q30. Display the difference between each employee's salary and the previous salary in alphabetical order.
+
+SELECT name, salary,
+       salary - LAG(salary) OVER(ORDER BY name) AS salary_difference
+FROM employees;
